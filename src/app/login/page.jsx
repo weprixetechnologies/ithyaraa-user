@@ -1,53 +1,72 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
 import LoginAction from '@/components/pageComponents/loginAction';
 import Loading from '@/components/ui/loading';
+import axiosInstance from '@/lib/axiosInstance';
+
+const DEFAULT_DESKTOP_IMAGE = 'https://images.bewakoof.com/web/rm-login-desk-v2.jpg';
+const DEFAULT_MOBILE_IMAGE = 'https://images.bewakoof.com/web/rm-login-mobile-v3.jpg?dt=23:10:2024:15';
 
 const LoginPage = () => {
     const router = useRouter();
-    const loginImage = 'https://images.bewakoof.com/web/rm-login-mobile-v3.jpg?dt=23:10:2024:15';
-    const loginImageDesktop = 'https://images.bewakoof.com/web/rm-login-desk-v2.jpg';
+    const [loginImageDesktop, setLoginImageDesktop] = useState(DEFAULT_DESKTOP_IMAGE);
+    const [loginImageMobile, setLoginImageMobile] = useState(DEFAULT_MOBILE_IMAGE);
     const [isLoading, setLoading] = useState(true);
 
     useEffect(() => {
-        setLoading(true);
         // Check cookies to see if user is already logged in
         const iil = document.cookie.split('; ').find(c => c.startsWith('_iil='))?.split('=')[1];
         const at = document.cookie.split('; ').find(c => c.startsWith('_at='))?.split('=')[1];
         const rt = document.cookie.split('; ').find(c => c.startsWith('_rt='))?.split('=')[1];
 
         if (iil === 'true' && at && rt) {
-            // If you want, redirect to home
             router.replace('/');
             return;
         }
-        setLoading(false);
-    }, []);
+
+        const fetchSettings = async () => {
+            try {
+                const res = await axiosInstance.get('/settings');
+                if (res?.data?.success && res.data.data) {
+                    const settings = res.data.data;
+                    if (settings.login_image) {
+                        setLoginImageDesktop(settings.login_image);
+                        setLoginImageMobile(settings.login_image_mobile || settings.login_image);
+                    } else if (settings.login_image_mobile) {
+                        setLoginImageMobile(settings.login_image_mobile);
+                    }
+                }
+            } catch (err) {
+                console.error('Error fetching settings for login image:', err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchSettings();
+    }, [router]);
 
     if (isLoading) {
-        return <Loading />; // Show loader while checking cookies
+        return <Loading />; // Show loader while checking cookies & settings
     }
 
     return (
         <div className='bg-white w-full flex flex-col md:grid md:grid-cols-2 md:gap-5'>
-            {/* Image Section */}
-            <div className="relative w-full aspect-[400/245] md:aspect-[591/898] h-[250px] md:h-auto">
-                <Image
-                    src={loginImageDesktop}
-                    fill
-                    alt='Login Image'
-                    className='object-contain'
-                />
-                <Image
-                    src={loginImage}
-                    fill
-                    alt='Login Image'
-                    className='object-cover block md:hidden'
-                />
+            {/* Image Section - Main width of container is same as of now (w-full), image width fill & height auto */}
+            <div className="w-full">
+                <picture className="w-full h-auto block">
+                    {loginImageMobile && (
+                        <source media="(max-width: 767px)" srcSet={loginImageMobile} />
+                    )}
+                    <img
+                        src={loginImageDesktop}
+                        alt='Login Image'
+                        className='w-full h-auto block object-cover'
+                    />
+                </picture>
             </div>
 
             {/* Content Section */}
