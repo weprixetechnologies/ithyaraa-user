@@ -1,14 +1,10 @@
 import dynamic from "next/dynamic";
+import Slider from "@/components/ui/imageSlider";
+import TilledMiniCategories from "@/components/ui/tilledMiniCategories";
 
-// Lazy load components for better performance
-const Slider = dynamic(() => import("@/components/ui/imageSlider"), {
-  loading: () => <div className="h-64 bg-gray-200 animate-pulse rounded-lg" />
-});
+// Lazy load below-the-fold components for optimal code splitting
 const DesktopCategories = dynamic(() => import("@/components/homeComponents/desktopCategories"), {
   loading: () => <div className="h-64 bg-gray-200 animate-pulse rounded-lg" />
-});
-const TilledMiniCategories = dynamic(() => import("@/components/ui/tilledMiniCategories"), {
-  loading: () => <div className="h-32 bg-gray-200 animate-pulse rounded-lg" />
 });
 const RollingText = dynamic(() => import("@/components/ui/rollingText"), {
   loading: () => <div className="h-16 bg-gray-200 animate-pulse rounded-lg" />

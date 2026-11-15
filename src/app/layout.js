@@ -81,6 +81,12 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${montserrat.variable} ${poppins.variable} ${roboto.variable} ${playfair.variable} ${inter.variable} ${parisienne.variable}`}>
+      <head>
+        <link rel="preconnect" href="https://ithyaraa.b-cdn.net" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://ithyaraa.b-cdn.net" />
+        <link rel="preconnect" href="https://backend.ithyaraa.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://backend.ithyaraa.com" />
+      </head>
       <body>
         <StoreProvider>
           <Suspense fallback={null}>

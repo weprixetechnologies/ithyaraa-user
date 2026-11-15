@@ -26,25 +26,26 @@ export default function Slider({
     const isDragging = useRef(false);
     const autoplayRef = useRef(null);
 
+    const measure = () => {
+        if (trackRef.current) {
+            const firstSlide = trackRef.current.querySelector(".slide");
+            const slideW = firstSlide ? firstSlide.offsetWidth : 0;
+            setSlideWidth(slideW);
+            setTrackWidth(trackRef.current.scrollWidth);
+            setContainerWidth(trackRef.current.parentElement ? trackRef.current.parentElement.offsetWidth : 0);
+        }
+    };
+
     useEffect(() => {
-        const measure = () => {
-            if (trackRef.current) {
-                const firstSlide = trackRef.current.querySelector(".slide");
-                const slideW = firstSlide ? firstSlide.offsetWidth : 0;
-                setSlideWidth(slideW);
-                setTrackWidth(trackRef.current.scrollWidth);
-                setContainerWidth(trackRef.current.parentElement.offsetWidth);
-            }
-        };
-        measure();
-        const raf = requestAnimationFrame(measure);
-        const t = setTimeout(measure, 100);
-        window.addEventListener("resize", measure);
-        return () => {
-            cancelAnimationFrame(raf);
-            clearTimeout(t);
-            window.removeEventListener("resize", measure);
-        };
+        if (!trackRef.current) return;
+        const ro = new ResizeObserver(() => {
+            measure();
+        });
+        ro.observe(trackRef.current);
+        if (trackRef.current.parentElement) {
+            ro.observe(trackRef.current.parentElement);
+        }
+        return () => ro.disconnect();
     }, [slides, slideWidthPercent]);
 
     useEffect(() => {

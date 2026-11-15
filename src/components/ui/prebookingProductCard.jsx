@@ -54,7 +54,8 @@ const PreBookingProductCard = ({ product }) => {
                         fill
                         sizes="(max-width: 768px) 50vw, 25vw"
                         className="object-cover"
-                        priority={false}
+                        loading="lazy"
+                        quality={75}
                     />
                 </div>
             </div>
