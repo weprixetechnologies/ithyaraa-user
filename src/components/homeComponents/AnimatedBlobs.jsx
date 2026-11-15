@@ -1,10 +1,25 @@
 "use client";
 
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
 const AnimatedBlobs = () => {
     const ref = useRef(null);
+    const [isVisible, setIsVisible] = useState(false);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                setIsVisible(entry.isIntersecting);
+            },
+            { rootMargin: "100px" }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
     const { scrollYProgress } = useScroll({
         target: ref,
         offset: ["start end", "end start"]
@@ -21,11 +36,11 @@ const AnimatedBlobs = () => {
                 viewBox="0 0 200 200" 
                 xmlns="http://www.w3.org/2000/svg"
                 style={{ y: y1 }}
-                animate={{ 
+                animate={isVisible ? { 
                     x: [0, 30, 0],
                     scale: [1, 1.1, 1],
                     rotate: [0, 45, 0]
-                }}
+                } : undefined}
                 transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
                 className="absolute top-[-10%] -mt-[50px] left-[-5%] w-[250px] h-[250px] md:w-[450px] md:h-[450px] opacity-70 mix-blend-multiply"
             >
@@ -37,11 +52,11 @@ const AnimatedBlobs = () => {
                 viewBox="0 0 200 200" 
                 xmlns="http://www.w3.org/2000/svg"
                 style={{ y: y2 }}
-                animate={{ 
+                animate={isVisible ? { 
                     x: [0, -30, 0],
                     scale: [1, 1.2, 1],
                     rotate: [0, -30, 0]
-                }}
+                } : undefined}
                 transition={{ duration: 15, repeat: Infinity, ease: "easeInOut", delay: 1 }}
                 className="absolute top-[-5%] right-[-5%] w-[200px] h-[200px] md:w-[400px] md:h-[400px] opacity-70 mix-blend-multiply"
             >
@@ -53,11 +68,11 @@ const AnimatedBlobs = () => {
                 viewBox="0 0 200 200" 
                 xmlns="http://www.w3.org/2000/svg"
                 style={{ y: y1 }}
-                animate={{ 
+                animate={isVisible ? { 
                     x: [0, -25, 0],
                     scale: [1, 1.1, 1],
                     rotate: [0, -45, 0]
-                }}
+                } : undefined}
                 transition={{ duration: 13, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
                 className="absolute bottom-[-5%] right-[-5%] w-[280px] h-[280px] md:w-[450px] md:h-[450px] opacity-60 mix-blend-multiply"
             >

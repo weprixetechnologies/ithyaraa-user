@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, memo } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { TiStarFullOutline } from "react-icons/ti";
 import dynamic from 'next/dynamic';
@@ -12,13 +13,13 @@ import logo from "../../../public/ithyaraa-logo.png";
 
 const AnimatedBlobs = dynamic(() => import('../homeComponents/AnimatedBlobs'), { ssr: false });
 
-const ImageWithFallback = ({ src, fallbackSrc, alt, ...props }) => {
+const ImageWithFallback = ({ src, fallbackSrc, alt, priority = false, ...props }) => {
     const [imgSrc, setImgSrc] = useState(src);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(!priority);
 
     return (
         <>
-            {loading && (
+            {loading && !priority && (
                 <div className="absolute inset-0 bg-gray-200 animate-pulse rounded-lg z-10" />
             )}
             <Image
@@ -29,12 +30,139 @@ const ImageWithFallback = ({ src, fallbackSrc, alt, ...props }) => {
                     setImgSrc(fallbackSrc);
                 }}
                 onLoad={() => setLoading(false)}
-                unoptimized={true}
-                className={`${props.className} ${loading ? 'opacity-0' : 'opacity-100'} transition-opacity duration-300`}
+                priority={priority}
+                loading={priority ? "eager" : "lazy"}
+                className={`${props.className} ${loading && !priority ? 'opacity-0' : 'opacity-100'} transition-opacity duration-300`}
             />
         </>
     );
 };
+
+const ProductSectionCard = memo(({ 
+    product: i, 
+    getProductBadges, 
+    isToggling, 
+    isInWishlist, 
+    handleToggleWishlist, 
+    getProductHref 
+}) => {
+    const [hover, setHover] = useState(false);
+    const [hasHovered, setHasHovered] = useState(false);
+    const productBadges = getProductBadges(i.productID);
+    const productHref = getProductHref(i);
+
+    const handleMouseEnter = () => {
+        setHover(true);
+        if (!hasHovered) setHasHovered(true);
+    };
+
+    return (
+        <div 
+            className="flex-col flex gap-1"
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={() => setHover(false)}
+        >
+            {/* IMAGE CARD */}
+            <div className="h-auto aspect-[2/3] w-[40dvw] md:w-[18dvw] max-w-[40dvw] md:max-w-[18dvw] relative">
+                {/* hover group is on the rounded container */}
+                <div className="absolute inset-0 rounded-lg overflow-hidden group">
+                    {/* Dynamic Product Badges */}
+                    {productBadges && productBadges.length > 0 && (
+                        <div className="absolute top-2 left-2 z-20 flex flex-col gap-1 items-start pointer-events-none">
+                            {productBadges.map((badge, idx) => (
+                                <span
+                                    key={badge.id || idx}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-md tracking-tight leading-none uppercase"
+                                    style={{ backgroundColor: badge.bgColor, color: badge.textColor }}
+                                >
+                                    {badge.icon && <span>{badge.icon}</span>}
+                                    <span>{badge.name}</span>
+                                </span>
+                            ))}
+                        </div>
+                    )}
+                    {/* slider: 200% width (two slides), translate on hover */}
+                    <div 
+                        className="absolute inset-0 flex w-[200%] h-full transition-transform duration-500 ease-out will-change-transform group-hover:-translate-x-1/2"
+                        style={{ transform: hover ? 'translateX(-50%)' : undefined }}
+                    >
+                        {/* Slide 1 */}
+                        <div className="relative w-1/2 h-full">
+                            <Link href={productHref} prefetch={false} className="block w-full h-full">
+                                <ImageWithFallback
+                                    src={i.featuredImage?.[0]?.imgUrl || logo}
+                                    fallbackSrc={logo}
+                                    alt={i.name || 'Product image'}
+                                    fill
+                                    sizes="(max-width: 768px) 40vw, 18vw"
+                                    className="object-cover"
+                                    priority={false}
+                                />
+                            </Link>
+                        </div>
+                        {/* Slide 2 */}
+                        <div className="relative w-1/2 h-full">
+                            {(hasHovered || hover) ? (
+                                <Link href={productHref} prefetch={false} className="block w-full h-full">
+                                    <ImageWithFallback
+                                        src={i.featuredImage?.[1]?.imgUrl || i.featuredImage?.[0]?.imgUrl || logo}
+                                        fallbackSrc={logo}
+                                        alt={`${i.name || 'Product'} - alt`}
+                                        fill
+                                        sizes="(max-width: 768px) 40vw, 18vw"
+                                        className="object-cover"
+                                        priority={false}
+                                    />
+                                </Link>
+                            ) : null}
+                        </div>
+                    </div>
+
+                    {/* WISHLIST BUTTON (float on top) */}
+                    <button
+                        onClick={() => handleToggleWishlist(i.productID)}
+                        disabled={isToggling}
+                        className={`absolute top-2 right-2 z-20 rounded-full p-2 
+               bg-gradient-to-b from-white to-gray-100 
+               border border-gray-200 shadow-md 
+               hover:shadow-sm active:shadow-inner 
+               transition-all duration-200 flex justify-center items-center ${isToggling ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105'
+                            }`}
+                        aria-label={isInWishlist(i.productID) ? "Remove from wishlist" : "Add to wishlist"}
+                    >
+                        {isInWishlist(i.productID)
+                            ? <FaHeart size={16} color="red" />
+                            : <FaRegHeart size={16} color="grey" />}
+                    </button>
+
+                    {/* RATING */}
+                    <div className="absolute z-20 bottom-1 left-1 bg-white rounded-lg px-2 text-xs flex items-center gap-1 font-bold">
+                        <TiStarFullOutline color="#ffd232" size={12} /> {i.rating}
+                    </div>
+                </div>
+            </div>
+
+            {/* TEXT + PRICE (clickable) */}
+            <Link href={productHref} prefetch={false}>
+                <div className="px-[5px]">
+                    <p className="text-xs font-normal uppercase">
+                        {(!i.brand && !i.brandID) ||
+                            i.brand?.trim().toLowerCase() === "inhouse"
+                            ? "Ithyaraa"
+                            : (i.brand || "Ithyaraa")}
+                    </p>
+                    <p className="text-ellipsis truncate w-[40dvw] md:w-[18dvw] text-sm font-medium">{i.name}</p>
+                </div>
+                <div className="pricing flex flex-row justify-start gap-2 items-center mt-1 px-[5px]">
+                    <span className="font-semibold text-sm">₹{i.salePrice}</span>
+                    <span className="font-medium text-sm text-gray-500 line-through">₹{i.regularPrice}</span>
+                    <span className="text-green-600 font-medium text-xs">{i.discountValue}% OFF</span>
+                </div>
+            </Link>
+        </div>
+    );
+});
+ProductSectionCard.displayName = "ProductSectionCard";
 
 const ProductSection = ({ heading, subHeading, shopLink, buttonWant = false, products = [] }) => {
     const scrollRef = useRef(null)
@@ -128,109 +256,17 @@ const ProductSection = ({ heading, subHeading, shopLink, buttonWant = false, pro
                     ref={scrollRef}
                     className="flex flex-row gap-3 overflow-x-auto py-2 px-5 scroll-smooth"
                 >
-                    {products?.map((i) => {
-                        const productBadges = getProductBadges(i.productID);
-                        const isToggling = Boolean(togglingMap[i.productID]);
-                        return (
-                        <div className="flex-col flex gap-1" key={i.productID}>
-                            {/* IMAGE CARD */}
-                            <div className="h-auto aspect-[2/3] w-[40dvw] md:w-[18dvw] max-w-[40dvw] md:max-w-[18dvw] relative">
-                                {/* hover group is on the rounded container */}
-                                <div className="absolute inset-0 rounded-lg overflow-hidden group">
-                                    {/* Dynamic Product Badges */}
-                                    {productBadges && productBadges.length > 0 && (
-                                        <div className="absolute top-2 left-2 z-20 flex flex-col gap-1 items-start pointer-events-none">
-                                            {productBadges.map((badge, idx) => (
-                                                <span
-                                                    key={badge.id || idx}
-                                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-md tracking-tight leading-none uppercase"
-                                                    style={{ backgroundColor: badge.bgColor, color: badge.textColor }}
-                                                >
-                                                    {badge.icon && <span>{badge.icon}</span>}
-                                                    <span>{badge.name}</span>
-                                                </span>
-                                            ))}
-                                        </div>
-                                    )}
-                                    {/* slider: 200% width (two slides), translate on hover */}
-                                    <div className="absolute inset-0 flex w-[200%] h-full transition-transform duration-500 ease-out will-change-transform group-hover:-translate-x-1/2">
-                                        {/* Slide 1 */}
-                                        <div className="relative w-1/2 h-full">
-                                            <a href={getProductHref(i)}>
-                                                <ImageWithFallback
-                                                    src={i.featuredImage?.[0]?.imgUrl || logo}
-                                                    fallbackSrc={logo}
-                                                    alt={i.name || 'Product image'}
-                                                    fill
-                                                    sizes="(max-width: 768px) 40vw, 18vw"
-                                                    className="object-cover"
-                                                    priority={false}
-                                                />
-                                            </a>
-                                        </div>
-                                        {/* Slide 2 */}
-
-                                        <div className="relative w-1/2 h-full">
-                                            <a href={getProductHref(i)}>
-                                                <ImageWithFallback
-                                                    src={i.featuredImage?.[1]?.imgUrl || i.featuredImage?.[0]?.imgUrl || logo}
-                                                    fallbackSrc={logo}
-                                                    alt={`${i.name || 'Product'} - alt`}
-                                                    fill
-                                                    sizes="(max-width: 768px) 40vw, 18vw"
-                                                    className="object-cover"
-                                                    priority={false}
-                                                />
-                                            </a>
-                                        </div>
-
-
-                                    </div>
-
-                                    {/* WISHLIST BUTTON (float on top) */}
-                                    <button
-                                        onClick={() => handleToggleWishlist(i.productID)}
-                                        disabled={isToggling}
-                                        className={`absolute top-2 right-2 z-20 rounded-full p-2 
-                               bg-gradient-to-b from-white to-gray-100 
-                               border border-gray-200 shadow-md 
-                               hover:shadow-sm active:shadow-inner 
-                               transition-all duration-200 flex justify-center items-center ${isToggling ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105'
-                                            }`}
-                                        aria-label={isInWishlist(i.productID) ? "Remove from wishlist" : "Add to wishlist"}
-                                    >
-                                        {isInWishlist(i.productID)
-                                            ? <FaHeart size={16} color="red" />
-                                            : <FaRegHeart size={16} color="grey" />}
-                                    </button>
-
-                                    {/* RATING */}
-                                    <div className="absolute z-20 bottom-1 left-1 bg-white rounded-lg px-2 text-xs flex items-center gap-1 font-bold">
-                                        <TiStarFullOutline color="#ffd232" size={12} /> {i.rating}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* TEXT + PRICE (clickable) */}
-                            <a href={getProductHref(i)}>
-                                <div className="px-[5px]">
-                                    <p className="text-xs font-normal uppercase">
-                                        {(!i.brand && !i.brandID) ||
-                                            i.brand?.trim().toLowerCase() === "inhouse"
-                                            ? "Ithyaraa"
-                                            : (i.brand || "Ithyaraa")}
-                                    </p>
-                                    <p className="text-ellipsis truncate w-[40dvw] md:w-[18dvw] text-sm font-medium">{i.name}</p>
-                                </div>
-                                <div className="pricing flex flex-row justify-start gap-2 items-center mt-1 px-[5px]">
-                                    <span className="font-semibold text-sm">₹{i.salePrice}</span>
-                                    <span className="font-medium text-sm text-gray-500 line-through">₹{i.regularPrice}</span>
-                                    <span className="text-green-600 font-medium text-xs">{i.discountValue}% OFF</span>
-                                </div>
-                            </a>
-                        </div>
-                        );
-                    })}
+                    {products?.map((i) => (
+                        <ProductSectionCard
+                            key={i.productID}
+                            product={i}
+                            getProductBadges={getProductBadges}
+                            isToggling={Boolean(togglingMap[i.productID])}
+                            isInWishlist={isInWishlist}
+                            handleToggleWishlist={handleToggleWishlist}
+                            getProductHref={getProductHref}
+                        />
+                    ))}
                 </div>
 
                 {/* Right Arrow (Desktop Only) */}

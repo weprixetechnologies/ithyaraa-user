@@ -67,7 +67,15 @@ const UnderSections = () => {
                             return (
                                 <motion.div key={index} variants={itemVariants}>
                                     <Link href={item.href} className='ripple-container relative transition-transform duration-300 hover:-translate-x-1 hover:-translate-y-1 cursor-pointer shadow-lg rounded-lg block'>
-                                        <Image src={item.src} alt="Under this price" width={500} height={350} className='rounded-lg w-full h-auto' />
+                                        <Image 
+                                            src={item.src} 
+                                            alt="Under this price" 
+                                            width={500} 
+                                            height={350} 
+                                            sizes="(max-width: 768px) 50vw, 33vw"
+                                            loading="lazy"
+                                            className='rounded-lg w-full h-auto' 
+                                        />
                                     </Link>
                                 </motion.div>
                             )

@@ -44,8 +44,15 @@ export const ProductBadgesProvider = ({ children }) => {
         return badgesMap[productID] || [];
     }, [badgesMap]);
 
+    const value = React.useMemo(() => ({
+        badgesMap,
+        getProductBadges,
+        fetchBadges,
+        loading
+    }), [badgesMap, getProductBadges, fetchBadges, loading]);
+
     return (
-        <ProductBadgesContext.Provider value={{ badgesMap, getProductBadges, fetchBadges, loading }}>
+        <ProductBadgesContext.Provider value={value}>
             {children}
         </ProductBadgesContext.Provider>
     );

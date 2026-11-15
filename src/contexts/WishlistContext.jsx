@@ -129,9 +129,9 @@ export const WishlistProvider = ({ children }) => {
     };
 
     // Check if product is in wishlist
-    const isInWishlist = (productID) => {
+    const isInWishlist = useCallback((productID) => {
         return wishlistProductIds.has(productID);
-    };
+    }, [wishlistProductIds]);
 
     // Check if user is authenticated
     const isUserAuthenticated = () => {
@@ -164,7 +164,7 @@ export const WishlistProvider = ({ children }) => {
         }
     }, [pathname]);
 
-    const value = {
+    const value = React.useMemo(() => ({
         wishlistItems,
         wishlistProductIds,
         loading,
@@ -176,7 +176,14 @@ export const WishlistProvider = ({ children }) => {
         toggleWishlist,
         isInWishlist,
         wishlistCount: wishlistProductIds.size
-    };
+    }), [
+        wishlistItems,
+        wishlistProductIds,
+        loading,
+        initialized,
+        refreshWishlist,
+        isInWishlist
+    ]);
 
     return (
         <WishlistContext.Provider value={value}>

@@ -98,7 +98,7 @@ const ShopProductCard = ({ product, priority = false }) => {
                                 fallbackSrc={logo}
                                 alt={product?.name || 'Product'}
                                 fill
-                                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 17vw"
                                 className="object-cover"
                                 priority={priority}
                             />
@@ -111,7 +111,7 @@ const ShopProductCard = ({ product, priority = false }) => {
                                     fallbackSrc={logo}
                                     alt={`${product?.name || 'Product'} - alt`}
                                     fill
-                                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 17vw"
                                     className="object-cover"
                                     priority={false}
                                 />

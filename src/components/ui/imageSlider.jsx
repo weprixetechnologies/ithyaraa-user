@@ -116,6 +116,11 @@ export default function Slider({
                 {slides.map((slide, index) => {
                     const src = typeof slide === "string" ? slide : slide.src;
                     const href = getLink(slide);
+                    const isLCP = index === 0;
+                    const responsiveSizes = isMobile
+                        ? "(max-width: 768px) 90vw, 0px"
+                        : "(max-width: 768px) 0px, 100vw";
+
                     const content = (
                         <div className={`relative w-full h-full ${aspectratio} ${imgContainerClass}`}>
                             {src && (
@@ -124,11 +129,11 @@ export default function Slider({
                                     fill
                                     className={imgClass}
                                     alt={`Slide ${index + 1}`}
-                                    priority={index === 0}
-                                    loading={index === 0 ? "eager" : "lazy"}
-                                    fetchPriority={index === 0 ? "high" : undefined}
-                                    sizes="100vw"
-                                    quality={80}
+                                    priority={isLCP}
+                                    loading={isLCP ? "eager" : "lazy"}
+                                    fetchPriority={isLCP ? "high" : "auto"}
+                                    sizes={responsiveSizes}
+                                    quality={75}
                                 />
                             )}
                         </div>

@@ -1,10 +1,12 @@
 import React from 'react'
 import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 import PresaleCardCounter from './presalecardCounter'
 import logo from "../../../public/ithyaraa-logo.png"
 import { useProductBadges } from "@/contexts/ProductBadgesContext"
 
 const PreBookingProductCard = ({ product }) => {
+    const router = useRouter();
     const { getProductBadges } = useProductBadges();
     const productBadges = getProductBadges(product?.productID || product?.presaleProductID);
 
@@ -16,7 +18,7 @@ const PreBookingProductCard = ({ product }) => {
     const isUpcoming = startDate && startDate > now;
 
     const handleCardClick = () => {
-        window.location.href = `/presale/product/${product.presaleProductID}`
+        router.push(`/presale/product/${product.presaleProductID}`);
     }
 
     return (

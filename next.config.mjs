@@ -14,54 +14,7 @@ const nextConfig = {
         minimumCacheTTL: 60 * 60 * 24 * 30, // 30 days
     },
     experimental: {
-        optimizePackageImports: ['react-icons', 'react-spinners', 'react-toastify']
-    },
-    webpack: (config, { isServer }) => {
-        if (!isServer) {
-            config.optimization.splitChunks = {
-                chunks: 'all',
-                cacheGroups: {
-                    vendor: {
-                        test: /[\\/]node_modules[\\/]/,
-                        name: 'vendors',
-                        chunks: 'all',
-                        priority: 10,
-                    },
-                    reactIcons: {
-                        test: /[\\/]node_modules[\\/]react-icons[\\/]/,
-                        name: 'react-icons',
-                        chunks: 'all',
-                        priority: 20,
-                    },
-                    ui: {
-                        test: /[\\/]src[\\/]components[\\/]ui[\\/]/,
-                        name: 'ui-components',
-                        chunks: 'all',
-                        priority: 15,
-                    },
-                    profile: {
-                        test: /[\\/]src[\\/]components[\\/]profile[\\/]/,
-                        name: 'profile-components',
-                        chunks: 'all',
-                        priority: 15,
-                    },
-                    products: {
-                        test: /[\\/]src[\\/]components[\\/]products[\\/]/,
-                        name: 'product-components',
-                        chunks: 'all',
-                        priority: 15,
-                    },
-                    common: {
-                        name: 'common',
-                        minChunks: 2,
-                        chunks: 'all',
-                        priority: 5,
-                        reuseExistingChunk: true,
-                    },
-                },
-            };
-        }
-        return config;
+        optimizePackageImports: ['react-icons', 'react-spinners', 'react-toastify', 'lucide-react', 'framer-motion']
     },
     async redirects() {
         return [

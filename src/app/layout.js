@@ -7,6 +7,49 @@ import StoreProvider from "@/redux/provider";
 import { WishlistProvider } from "@/contexts/WishlistContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProductBadgesProvider } from "@/contexts/ProductBadgesContext";
+import { Montserrat, Poppins, Roboto, Playfair_Display, Inter, Parisienne } from 'next/font/google';
+
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  weight: ['400', '500', '700'],
+  variable: '--font-montserrat',
+  display: 'swap',
+});
+
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700', '800'],
+  variable: '--font-poppins',
+  display: 'swap',
+});
+
+const roboto = Roboto({
+  subsets: ['latin'],
+  weight: ['400', '500', '700'],
+  variable: '--font-roboto',
+  display: 'swap',
+});
+
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-playfair',
+  display: 'swap',
+});
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const parisienne = Parisienne({
+  subsets: ['latin'],
+  weight: ['400'],
+  variable: '--font-parisienne',
+  display: 'swap',
+});
 
 import ReferralTracker from "@/components/ReferralTracker";
 import { Suspense } from "react";
@@ -37,7 +80,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${montserrat.variable} ${poppins.variable} ${roboto.variable} ${playfair.variable} ${inter.variable} ${parisienne.variable}`}>
       <body>
         <StoreProvider>
           <Suspense fallback={null}>

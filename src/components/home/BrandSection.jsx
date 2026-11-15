@@ -2,6 +2,7 @@
 
 import React, { useRef } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 
@@ -79,8 +80,9 @@ const BrandSection = ({
 
             return (
               <div key={brandId} className="flex-shrink-0">
-                <a
+                <Link
                   href={`/brands/${brand.uid}`}
+                  prefetch={false}
                   className="flex flex-col items-center justify-center w-[110px] sm:w-[130px] md:w-[150px] lg:w-[170px] group"
                 >
                   {/* Portrait Tile Card (Same as Category Section) */}
@@ -108,7 +110,7 @@ const BrandSection = ({
                   <span className="mt-3 font-bold text-center text-gray-900 group-hover:text-[#fb4a6f] transition-colors tracking-tight text-xs sm:text-sm line-clamp-1 w-full">
                     {brandName}
                   </span>
-                </a>
+                </Link>
               </div>
             );
           })}

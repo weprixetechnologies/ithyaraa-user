@@ -168,6 +168,18 @@ const TestimonialSlider = () => {
     const [currentIndex, setCurrentIndex] = useState(0);
     const total = testimonials.length;
     const autoplayRef = useRef(null);
+    const sectionRef = useRef(null);
+    const [isVisible, setIsVisible] = useState(false);
+
+    useEffect(() => {
+        const el = sectionRef.current;
+        if (!el) return;
+        const observer = new IntersectionObserver(([entry]) => {
+            setIsVisible(entry.isIntersecting);
+        }, { threshold: 0.1 });
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
 
     const getOffset = (cardIndex) => {
         let diff = cardIndex - currentIndex;
@@ -186,32 +198,37 @@ const TestimonialSlider = () => {
         [total]
     );
 
-    // Autoplay
+    // Autoplay only when in view
     useEffect(() => {
+        if (!isVisible) return;
         autoplayRef.current = setInterval(() => {
             navigate(1);
         }, AUTOPLAY_INTERVAL);
         return () => clearInterval(autoplayRef.current);
-    }, [navigate]);
+    }, [navigate, isVisible]);
 
     const handleNavigate = (dir) => {
         clearInterval(autoplayRef.current);
         navigate(dir);
-        autoplayRef.current = setInterval(() => {
-            navigate(1);
-        }, AUTOPLAY_INTERVAL);
+        if (isVisible) {
+            autoplayRef.current = setInterval(() => {
+                navigate(1);
+            }, AUTOPLAY_INTERVAL);
+        }
     };
 
     const handleDotClick = (i) => {
         clearInterval(autoplayRef.current);
         setCurrentIndex(i);
-        autoplayRef.current = setInterval(() => {
-            navigate(1);
-        }, AUTOPLAY_INTERVAL);
+        if (isVisible) {
+            autoplayRef.current = setInterval(() => {
+                navigate(1);
+            }, AUTOPLAY_INTERVAL);
+        }
     };
 
     return (
-        <section className="relative py-3 md:py-6 overflow-hidden bg-gradient-to-b from-[#fef7f8] via-white to-[#fef7f8]">
+        <section ref={sectionRef} className="relative py-3 md:py-6 overflow-hidden bg-gradient-to-b from-[#fef7f8] via-white to-[#fef7f8]">
             {/* Background decorative elements */}
             <div className="absolute inset-0 pointer-events-none">
                 <div className="absolute top-10 left-10 w-72 h-72 bg-rose-100/40 rounded-full blur-3xl" />

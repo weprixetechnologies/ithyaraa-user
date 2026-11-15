@@ -10,8 +10,25 @@ const AnimatedBlobs = dynamic(() => import('../homeComponents/AnimatedBlobs'), {
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://backend.ithyaraa.com/api';
 
 const ReelItem = ({ reel }) => {
+    const containerRef = useRef(null);
     const videoRef = useRef(null);
     const [isPlaying, setIsPlaying] = useState(false);
+    const [inView, setInView] = useState(false);
+
+    useEffect(() => {
+        const container = containerRef.current;
+        if (!container) return;
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                setInView(entry.isIntersecting);
+            },
+            { rootMargin: "200px" }
+        );
+
+        observer.observe(container);
+        return () => observer.disconnect();
+    }, []);
 
     useEffect(() => {
         const video = videoRef.current;
@@ -22,7 +39,11 @@ const ReelItem = ({ reel }) => {
         video.defaultMuted = true;
         video.setAttribute("muted", "");
         video.setAttribute("playsinline", "");
-        video.setAttribute("autoplay", "");
+
+        if (!inView) {
+            video.pause();
+            return;
+        }
 
         const tryPlay = () => {
             const promise = video.play();
@@ -32,7 +53,7 @@ const ReelItem = ({ reel }) => {
                 }).catch(() => {
                     // Safari fallback: retry once after a short delay
                     setTimeout(() => {
-                        if (video) {
+                        if (video && inView) {
                             video.play().then(() => setIsPlaying(true)).catch((err) => {
                                 console.warn("Safari play retry failed:", err.name);
                             });
@@ -51,13 +72,12 @@ const ReelItem = ({ reel }) => {
         return () => {
             if (video) {
                 video.removeEventListener("loadeddata", tryPlay);
-                video.pause();
             }
         };
-    }, [reel.video_url]);
+    }, [reel.video_url, inView]);
 
     return (
-        <div className="relative aspect-[9/16] rounded-xl overflow-hidden bg-black shadow-md">
+        <div ref={containerRef} className="relative aspect-[9/16] rounded-xl overflow-hidden bg-black shadow-md">
             {reel.thumbnail_url && !isPlaying && (
                 <div
                     className="absolute inset-0 z-10 bg-cover bg-center transition-opacity duration-300"
@@ -67,12 +87,11 @@ const ReelItem = ({ reel }) => {
             <video
                 ref={videoRef}
                 key={reel.id}
-                src={reel.video_url}
+                src={inView ? reel.video_url : undefined}
                 loop
                 muted
-                autoPlay
                 playsInline
-                preload="auto"
+                preload={inView ? "metadata" : "none"}
                 onPlay={() => setIsPlaying(true)}
                 onPlaying={() => setIsPlaying(true)}
                 className="w-full h-full object-cover"

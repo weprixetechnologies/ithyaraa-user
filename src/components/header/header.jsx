@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import Image from "next/image"
+import dynamic from "next/dynamic"
 import logo from "../../../public/ithyaraa-logo.png"
 import SearchNavbar from "../ui/searchNavbar"
 import { Suspense, useEffect, useState } from "react"
@@ -16,14 +17,15 @@ import { useDispatch, useSelector } from "react-redux"
 import { getCartAsync } from "@/redux/slices/cartSlice"
 import WishlistIcon from "../ui/WishlistIcon"
 import { useAuth } from "@/contexts/AuthContext"
-import CartDrawer from "../ui/CartDrawer"
-import SearchDrawer from "../ui/SearchDrawer"
 import menu1 from "../../../public/menu1.jpeg"
 import menu2 from "../../../public/menu2.jpeg"
 import { motion, AnimatePresence } from "framer-motion"
-import ShopWithUs from "./ShopWithUs"
-import BrandsDropdown from "./BrandsDropdown"
-import CategoriesDropdown from "./CategoriesDropdown"
+
+const CartDrawer = dynamic(() => import("../ui/CartDrawer"), { ssr: false });
+const SearchDrawer = dynamic(() => import("../ui/SearchDrawer"), { ssr: false });
+const ShopWithUs = dynamic(() => import("./ShopWithUs"), { ssr: false });
+const BrandsDropdown = dynamic(() => import("./BrandsDropdown"), { ssr: false });
+const CategoriesDropdown = dynamic(() => import("./CategoriesDropdown"), { ssr: false });
 
 /* ===== Fullscreen Menu (Desktop Sticky Hamburger) ===== */
 const fullscreenMenuItems = [
@@ -239,13 +241,19 @@ const Header = () => {
         if (pathname !== '/login') {
             dispatch(getCartAsync())
         }
-    }, [isLoggedIn, dispatch, pathname])
+    }, [isLoggedIn, dispatch])
 
-    // Scroll detection for sticky header
+    // Scroll detection for sticky header (rAF throttled)
     useEffect(() => {
+        let ticking = false;
         const handleScroll = () => {
-            // Show sticky header after scrolling past 150px (past the normal header)
-            setShowStickyHeader(window.scrollY > 150)
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    setShowStickyHeader(window.scrollY > 150);
+                    ticking = false;
+                });
+                ticking = true;
+            }
         }
         window.addEventListener('scroll', handleScroll, { passive: true })
         return () => window.removeEventListener('scroll', handleScroll)
@@ -284,7 +292,7 @@ const Header = () => {
                         <div className="flex gap-4 flex-row items-center">
                             <SearchNavbar />
                             <WishlistIcon />
-                            <div className="relative cursor-pointer" onClick={() => setCartDrawerOpen(true)}>
+                            <div role="button" aria-label="View Shopping Cart" tabIndex={0} className="relative cursor-pointer" onClick={() => setCartDrawerOpen(true)}>
                                 <LuShoppingCart size={28} />
                                 {cartCounter > 0 && (
                                     <span className="absolute -top-3 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium">
@@ -292,7 +300,9 @@ const Header = () => {
                                     </span>
                                 )}
                             </div>
-                            <IoPersonOutline size={24} className="cursor-pointer" onClick={() => (router.push('/profile'))} />
+                            <div role="button" aria-label="My Account" tabIndex={0} className="cursor-pointer" onClick={() => (router.push('/profile'))}>
+                                <IoPersonOutline size={24} />
+                            </div>
                             <div className="border-l border-black h-6"></div>
                             <div className="section">
                                 {isLoggedIn ? (
@@ -509,6 +519,9 @@ const Header = () => {
                 {/* Left: hamburger + logo */}
                 <div className="flex flex-row items-center gap-1">
                     <div
+                        role="button"
+                        aria-label="Open navigation menu"
+                        tabIndex={0}
                         className="hamburger h-auto flex items-center justify-center cursor-pointer"
                         onClick={() => setHamburgerOpen(!hamburgerOpen)}
                     >
@@ -519,11 +532,11 @@ const Header = () => {
 
                 {/* Right icons */}
                 <div className="icons flex flex-row items-center gap-3">
-                    <div className="cursor-pointer" onClick={() => setSearchDrawerOpen(true)}>
+                    <div role="button" aria-label="Search products" tabIndex={0} className="cursor-pointer" onClick={() => setSearchDrawerOpen(true)}>
                         <CiSearch size={28} />
                     </div>
                     <WishlistIcon />
-                    <div className="relative cursor-pointer" onClick={() => setCartDrawerOpen(true)}>
+                    <div role="button" aria-label="View Shopping Cart" tabIndex={0} className="relative cursor-pointer" onClick={() => setCartDrawerOpen(true)}>
                         <CiShoppingCart size={28} />
                         {cartCounter > 0 && (
                             <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium">

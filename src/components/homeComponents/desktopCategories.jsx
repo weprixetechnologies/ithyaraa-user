@@ -56,7 +56,8 @@ const CategoryCard = ({ category, idx, scrollYProgress, isDesktop, onOpenBrands 
                                     src={imageUrl}
                                     alt={category.categoryName || `Category ${idx + 1}`}
                                     fill
-                                    sizes="(max-width: 768px) 30vw, 15vw"
+                                    sizes="(max-width: 768px) 100px, 15vw"
+                                    loading="lazy"
                                     className="object-cover transition-transform duration-700 group-hover:scale-110"
                                 />
                             </div>
