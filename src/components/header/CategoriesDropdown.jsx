@@ -138,8 +138,21 @@ const CategoriesDropdown = () => {
     // Filter inhouse products (ITHYARAA products)
     const inhouseProducts = activeCategoryProducts.filter((p) => {
         if (!p.brandID || p.brandID === "ithyaraa-inhouse") return true;
-        const b = String(p.brand || p.brandID).toLowerCase();
-        return b === "ithyaraa" || b === "inhouse" || b === "in house" || b === "";
+        const b = String(p.brand || "").toLowerCase().trim();
+        const bId = String(p.brandID || "").toLowerCase().trim();
+        return (
+            b === "ithyaraa" ||
+            b === "inhouse" ||
+            b === "in house" ||
+            b.includes("inhouse") ||
+            b.includes("in-house") ||
+            b.includes("ithyaraa") ||
+            bId === "ithyaraa-inhouse" ||
+            bId === "inhouse" ||
+            bId.includes("inhouse") ||
+            bId.includes("ithyaraa") ||
+            b === ""
+        );
     });
 
     const hasInhouseProducts = inhouseProducts.length > 0;
@@ -187,7 +200,7 @@ const CategoriesDropdown = () => {
 
     return (
         <div className="absolute bg-transparent w-full top-full px-4 py-3 z-50 left-0">
-            <div className="bg-white rounded-2xl p-5 shadow-2xl border border-gray-150 max-w-6xl mx-auto flex flex-col md:flex-row gap-5 items-stretch min-h-[480px]">
+            <div className="bg-white rounded-2xl p-5 shadow-2xl border border-gray-150 max-w-6xl w-full mx-auto flex flex-col md:flex-row gap-5 items-stretch min-h-[480px]">
                 
                 {/* ================= LEFT COLUMN: Categories Sidebar ================= */}
                 <div className="w-full md:w-[320px] shrink-0 border-b md:border-b-0 md:border-r border-gray-100 pr-0 md:pr-4 flex flex-col justify-between">
@@ -304,7 +317,7 @@ const CategoriesDropdown = () => {
                 </div>
 
                 {/* ================= RIGHT COLUMN: Category Content & Products ================= */}
-                <div className="flex-1 pl-0 md:pl-2 flex flex-col justify-between">
+                <div className="flex-1 min-w-0 pl-0 md:pl-2 flex flex-col justify-between">
                     <div>
                         {/* Header for Active Category */}
                         <div className="mb-3">
@@ -335,7 +348,7 @@ const CategoriesDropdown = () => {
                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                         {[...Array(4)].map((_, i) => (
                                             <div key={i} className="flex flex-col bg-gray-50 p-2 rounded-xl animate-pulse">
-                                                <div className="w-full aspect-[4/4.5] bg-gray-200 rounded-lg mb-2" />
+                                                <div className="w-full aspect-[2/3] bg-gray-200 rounded-lg mb-2" />
                                                 <div className="h-3 w-20 bg-gray-200 rounded mb-1" />
                                                 <div className="h-3 w-12 bg-gray-200 rounded" />
                                             </div>
@@ -353,7 +366,7 @@ const CategoriesDropdown = () => {
                                                     {/* Product Image Container */}
                                                     <Link
                                                         href={`/products/${product.slug || product.productID}`}
-                                                        className="relative w-full aspect-[4/4.5] rounded-xl overflow-hidden bg-gray-100 border border-gray-100 shadow-2xs group-hover:shadow-md transition-all block"
+                                                        className="relative w-full aspect-[2/3] rounded-xl overflow-hidden bg-gray-100 border border-gray-100 shadow-2xs group-hover:shadow-md transition-all block"
                                                     >
                                                         <Image
                                                             src={imgUrl}
@@ -502,7 +515,7 @@ const CategoriesDropdown = () => {
                                                 key={product.productID}
                                                 className="group relative flex flex-col shrink-0 w-[130px] bg-white rounded-xl border border-gray-150 hover:border-pink-300 hover:shadow-xs transition-all p-2"
                                             >
-                                                <div className="relative w-full aspect-[4/4.5] rounded-lg overflow-hidden bg-gray-50 mb-1.5">
+                                                <div className="relative w-full aspect-[2/3] rounded-lg overflow-hidden bg-gray-50 mb-1.5">
                                                     <Image
                                                         src={imgUrl}
                                                         alt={product.name || "Product"}
