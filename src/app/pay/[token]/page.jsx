@@ -7,9 +7,26 @@ export default function PaymentBridgePage() {
     const params = useParams();
     const token = params.token;
     const [status, setStatus] = useState('initializing'); // initializing, redirecting, error
+    const [errorMessage, setErrorMessage] = useState('Please go back to the app and try again.');
 
     useEffect(() => {
         if (!token) return;
+
+        const searchParams = typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search)
+            : null;
+        const urlError = searchParams?.get('error');
+        if (urlError) {
+            const messages = {
+                expired: 'Payment session expired or already used. Please initiate a new payment from the app.',
+                invalid_amount: 'Invalid order payment amount. Please contact support or retry from the app.',
+                gateway_failed: 'Could not start PhonePe checkout. Please go back to the app and try again.',
+                server_error: 'Unable to process payment right now. Please try again from the app.',
+            };
+            setErrorMessage(messages[urlError] || 'Please go back to the app and try again.');
+            setStatus('error');
+            return;
+        }
 
         const initiatePayment = async () => {
             console.log('[PAY PAGE] Token:', token);
@@ -19,7 +36,10 @@ export default function PaymentBridgePage() {
             try {
                 // The backend GET endpoint redirects automatically via 302
                 // So we can simply set window.location.href
-                const backendUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL}/payment/pay/${token}`;
+                const apiBase = (
+                    process.env.NEXT_PUBLIC_API_BASE_URL || 'https://backend.ithyaraa.com/api'
+                ).replace(/\/+$/, '');
+                const backendUrl = `${apiBase}/payment/pay/${encodeURIComponent(String(token))}`;
                 window.location.href = backendUrl;
             } catch (error) {
                 console.error('[PAY PAGE] Redirection failed:', error);
@@ -60,8 +80,8 @@ export default function PaymentBridgePage() {
             {status === 'error' && (
                 <>
                     <div style={{ color: '#e74c3c', fontSize: '48px', marginBottom: '20px' }}>⚠️</div>
-                    <h2 style={{ color: '#333', marginBottom: '10px' }}>Payment session expired.</h2>
-                    <p style={{ color: '#666', marginBottom: '20px' }}>Please go back to the app and try again.</p>
+                    <h2 style={{ color: '#333', marginBottom: '10px' }}>Payment could not be completed</h2>
+                    <p style={{ color: '#666', marginBottom: '20px' }}>{errorMessage}</p>
                     <button 
                         onClick={() => window.close()}
                         style={{
