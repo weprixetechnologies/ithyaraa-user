@@ -119,7 +119,7 @@ async function getFeaturedBlocks() {
 }
 
 async function getPresaleProducts() {
-  const res = await fetch(`${API_BASE}/presale/products/paginated?page=1&limit=5`, {
+  const res = await fetch(`${API_BASE}/presale/products/paginated?page=1&limit=12`, {
     next: { revalidate },
   });
   if (!res.ok) return { data: [], pagination: null };

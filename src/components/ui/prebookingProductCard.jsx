@@ -5,7 +5,7 @@ import PresaleCardCounter from './presalecardCounter'
 import logo from "../../../public/ithyaraa-logo.png"
 import { useProductBadges } from "@/contexts/ProductBadgesContext"
 
-const PreBookingProductCard = ({ product }) => {
+const PreBookingProductCard = ({ product, className = "w-full sm:w-[250px]" }) => {
     const router = useRouter();
     const { getProductBadges } = useProductBadges();
     const productBadges = getProductBadges(product?.productID || product?.presaleProductID);
@@ -24,7 +24,7 @@ const PreBookingProductCard = ({ product }) => {
     return (
         <div
             onClick={handleCardClick}
-            className="w-full sm:w-[250px] overflow-hidden transition-transform duration-300 ease-in-out hover:scale-105 cursor-pointer hover:shadow-lg hover:shadow-gray-300 hover:p-2 rounded-lg relative"
+            className={`${className} overflow-hidden transition-transform duration-300 ease-in-out hover:scale-[1.02] cursor-pointer hover:shadow-lg hover:shadow-gray-300 hover:p-2 rounded-lg relative`}
         >
             {/* Dynamic Product Badges */}
             {productBadges && productBadges.length > 0 && (

@@ -329,13 +329,16 @@ const BuyNowModal = ({
         setCouponSuccess('');
         setCouponApplied(false);
         try {
+            const hasSession = !!getCookie('_at');
+            const resolvedUid = hasSession ? (getCookie('uid') || getCookie('_uid') || undefined) : undefined;
             const res = await axiosInstance.get('/order/buy-now/validate-coupon', {
                 params: {
                     code: couponCode.trim(),
                     subtotal,
-                    productID: product?.productID || product?.id,
+                    productID: product?.productID || product?.presaleProductID || product?.id,
+                    productType,
                     email: formData.email || undefined,
-                    uid: undefined,
+                    uid: resolvedUid,
                 },
             });
 
@@ -360,10 +363,11 @@ const BuyNowModal = ({
             toast.success(data.message || (saveMsg + shippingMsg));
         } catch (err) {
             console.error('Coupon validation failed', err);
+            const message = err.response?.data?.message || err.message || 'Failed to apply coupon';
             setCouponApplied(false);
             setCouponDiscount(0);
-            setCouponError(err.response?.data?.message || err.message || 'Failed to apply coupon');
-            toast.error('Failed to apply coupon');
+            setCouponError(message);
+            toast.error(message);
         } finally {
             setApplyingCoupon(false);
         }

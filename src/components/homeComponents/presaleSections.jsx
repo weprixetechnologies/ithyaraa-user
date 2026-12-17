@@ -12,7 +12,7 @@ const defaultPagination = {
     currentPage: 1,
     totalPages: 1,
     totalItems: 0,
-    itemsPerPage: 5,
+    itemsPerPage: 12,
     hasNextPage: false,
     hasPreviousPage: false
 }
@@ -32,7 +32,7 @@ const PresaleSection = ({ heading, subHeading, initialProducts = [], initialPagi
                 setLoadingMore(true)
                 setError(null)
                 const response = await axios.get(`${API_BASE}/presale/products/paginated`, {
-                    params: { page: currentPage, limit: 5 }
+                    params: { page: currentPage, limit: 12 }
                 })
                 if (response.data?.success) {
                     setProducts(prev => [...prev, ...(response.data.data || [])])
@@ -79,9 +79,8 @@ const PresaleSection = ({ heading, subHeading, initialProducts = [], initialPagi
                 </button>
             </div>
             <div className="py-5">
-                <div className="grid gap-10 items-center md:px-10 px-5">
-                    {/* <div className="col-span-1 h-[400px] bg-gray-200 rounded-r-lg w-full"></div> */}
-                    <div className=" flex">
+                <div className="w-full min-w-0 md:px-10 px-4">
+                    <div className="w-full min-w-0">
                         {loading ? (
                             <div className="flex items-center justify-center p-4 w-full">
                                 <p>Loading products...</p>
