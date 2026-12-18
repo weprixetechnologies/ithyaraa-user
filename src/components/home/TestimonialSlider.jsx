@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { motion, useSpring } from "framer-motion";
 
-const testimonials = [
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "https://backend.ithyaraa.com/api";
+
+const DEFAULT_TESTIMONIALS = [
     {
         id: 1,
         name: "Priya Sharma",
@@ -61,10 +63,11 @@ const POSITIONS = {
 const SPRING_CONFIG = { stiffness: 120, damping: 22, mass: 0.8 };
 
 const renderStars = (count) => {
+    const rating = Number(count) || 5;
     return Array.from({ length: 5 }, (_, i) => (
         <svg
             key={i}
-            className={`w-4 h-4 ${i < count ? "text-amber-400" : "text-gray-300"}`}
+            className={`w-4 h-4 ${i < rating ? "text-amber-400" : "text-gray-300"}`}
             fill="currentColor"
             viewBox="0 0 20 20"
         >
@@ -91,6 +94,7 @@ const TestimonialCard = ({ testimonial, position }) => {
     }, [position, x, scale, rotateY, opacity]);
 
     const pos2 = POSITIONS[position] || POSITIONS["hidden"];
+    const authorName = testimonial.name || "Customer";
 
     return (
         <motion.div
@@ -133,11 +137,13 @@ const TestimonialCard = ({ testimonial, position }) => {
                     </div>
 
                     {/* Product tag */}
-                    <div className="mb-5">
-                        <span className="inline-block text-xs font-medium text-[#fb4a6f] bg-rose-50 px-3 py-1 rounded-full">
-                            {testimonial.product}
-                        </span>
-                    </div>
+                    {testimonial.product && (
+                        <div className="mb-5">
+                            <span className="inline-block text-xs font-medium text-[#fb4a6f] bg-rose-50 px-3 py-1 rounded-full">
+                                {testimonial.product}
+                            </span>
+                        </div>
+                    )}
 
                     {/* Divider */}
                     <div className="w-full h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent mb-5" />
@@ -146,16 +152,18 @@ const TestimonialCard = ({ testimonial, position }) => {
                     <div className="flex items-center gap-3">
                         <div className="relative w-10 h-10 rounded-full overflow-hidden bg-gradient-to-br from-[#ff7aa2] to-[#fb4a6f] flex-shrink-0 flex items-center justify-center">
                             <span className="text-white text-sm font-bold">
-                                {testimonial.name.charAt(0)}
+                                {authorName.charAt(0).toUpperCase()}
                             </span>
                         </div>
                         <div>
                             <p className="text-sm font-semibold text-gray-900">
-                                {testimonial.name}
+                                {authorName}
                             </p>
-                            <p className="text-xs text-gray-400">
-                                {testimonial.location}
-                            </p>
+                            {testimonial.location && (
+                                <p className="text-xs text-gray-400">
+                                    {testimonial.location}
+                                </p>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -164,12 +172,51 @@ const TestimonialCard = ({ testimonial, position }) => {
     );
 };
 
-const TestimonialSlider = () => {
+const TestimonialSlider = ({ initialReviews, tableExists }) => {
+    const resolveInitialList = () => {
+        if (tableExists && Array.isArray(initialReviews)) {
+            return initialReviews;
+        }
+        return DEFAULT_TESTIMONIALS;
+    };
+
+    const [testimonials, setTestimonials] = useState(resolveInitialList);
     const [currentIndex, setCurrentIndex] = useState(0);
-    const total = testimonials.length;
     const autoplayRef = useRef(null);
     const sectionRef = useRef(null);
     const [isVisible, setIsVisible] = useState(false);
+
+    useEffect(() => {
+        if (tableExists && Array.isArray(initialReviews)) {
+            setTestimonials(initialReviews);
+            return;
+        }
+        if (initialReviews !== undefined) {
+            setTestimonials(DEFAULT_TESTIMONIALS);
+            return;
+        }
+
+        let cancelled = false;
+        const fetchReviews = async () => {
+            try {
+                const res = await fetch(`${API_BASE}/homepage-reviews/active`);
+                if (!res.ok) return;
+                const json = await res.json();
+                if (!cancelled && json?.success && json.tableExists && Array.isArray(json.data)) {
+                    setTestimonials(json.data);
+                }
+            } catch (err) {
+                console.error("Failed to load homepage reviews:", err);
+            }
+        };
+        fetchReviews();
+        return () => {
+            cancelled = true;
+        };
+    }, [initialReviews, tableExists]);
+
+    const total = testimonials.length;
+    const safeIndex = total > 0 ? currentIndex % total : 0;
 
     useEffect(() => {
         const el = sectionRef.current;
@@ -179,10 +226,11 @@ const TestimonialSlider = () => {
         }, { threshold: 0.1 });
         observer.observe(el);
         return () => observer.disconnect();
-    }, []);
+    }, [total]);
 
     const getOffset = (cardIndex) => {
-        let diff = cardIndex - currentIndex;
+        if (total === 0) return "hidden";
+        let diff = cardIndex - safeIndex;
         // Wrap around for circular positioning
         if (diff > Math.floor(total / 2)) diff -= total;
         if (diff < -Math.floor(total / 2)) diff += total;
@@ -193,24 +241,25 @@ const TestimonialSlider = () => {
 
     const navigate = useCallback(
         (dir) => {
-            setCurrentIndex((prev) => (prev + dir + total) % total);
+            if (total <= 1) return;
+            setCurrentIndex((prev) => ((prev % total) + dir + total) % total);
         },
         [total]
     );
 
-    // Autoplay only when in view
+    // Autoplay only when in view and multiple reviews exist
     useEffect(() => {
-        if (!isVisible) return;
+        if (!isVisible || total <= 1) return;
         autoplayRef.current = setInterval(() => {
             navigate(1);
         }, AUTOPLAY_INTERVAL);
         return () => clearInterval(autoplayRef.current);
-    }, [navigate, isVisible]);
+    }, [navigate, isVisible, total]);
 
     const handleNavigate = (dir) => {
         clearInterval(autoplayRef.current);
         navigate(dir);
-        if (isVisible) {
+        if (isVisible && total > 1) {
             autoplayRef.current = setInterval(() => {
                 navigate(1);
             }, AUTOPLAY_INTERVAL);
@@ -220,12 +269,16 @@ const TestimonialSlider = () => {
     const handleDotClick = (i) => {
         clearInterval(autoplayRef.current);
         setCurrentIndex(i);
-        if (isVisible) {
+        if (isVisible && total > 1) {
             autoplayRef.current = setInterval(() => {
                 navigate(1);
             }, AUTOPLAY_INTERVAL);
         }
     };
+
+    if (total === 0) {
+        return null;
+    }
 
     return (
         <section ref={sectionRef} className="relative py-3 md:py-6 overflow-hidden bg-gradient-to-b from-[#fef7f8] via-white to-[#fef7f8]">
@@ -264,7 +317,7 @@ const TestimonialSlider = () => {
                 <div className="relative h-[420px] md:h-[460px] flex items-center justify-center">
                     {testimonials.map((testimonial, idx) => (
                         <TestimonialCard
-                            key={testimonial.id}
+                            key={testimonial.id ?? idx}
                             testimonial={testimonial}
                             position={getOffset(idx)}
                         />
@@ -273,42 +326,44 @@ const TestimonialSlider = () => {
             </div>
 
             {/* Navigation */}
-            <div className="flex items-center justify-center gap-6 mt-8 relative z-10">
-                <button
-                    onClick={() => handleNavigate(-1)}
-                    className="w-12 h-12 rounded-full bg-white border border-gray-200 shadow-lg flex items-center justify-center hover:bg-rose-50 hover:border-[#fb4a6f]/30 transition-all duration-300 group"
-                    aria-label="Previous testimonial"
-                >
-                    <svg className="w-5 h-5 text-gray-500 group-hover:text-[#fb4a6f] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                    </svg>
-                </button>
+            {total > 1 && (
+                <div className="flex items-center justify-center gap-6 mt-8 relative z-10">
+                    <button
+                        onClick={() => handleNavigate(-1)}
+                        className="w-12 h-12 rounded-full bg-white border border-gray-200 shadow-lg flex items-center justify-center hover:bg-rose-50 hover:border-[#fb4a6f]/30 transition-all duration-300 group"
+                        aria-label="Previous testimonial"
+                    >
+                        <svg className="w-5 h-5 text-gray-500 group-hover:text-[#fb4a6f] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
 
-                {/* Dots */}
-                <div className="flex gap-2">
-                    {testimonials.map((_, i) => (
-                        <button
-                            key={i}
-                            onClick={() => handleDotClick(i)}
-                            className={`transition-all duration-300 rounded-full ${i === currentIndex
-                                ? "w-8 h-2.5 bg-gradient-to-r from-[#ff7aa2] to-[#fb4a6f]"
-                                : "w-2.5 h-2.5 bg-gray-300 hover:bg-gray-400"
-                                }`}
-                            aria-label={`Go to testimonial ${i + 1}`}
-                        />
-                    ))}
+                    {/* Dots */}
+                    <div className="flex gap-2">
+                        {testimonials.map((_, i) => (
+                            <button
+                                key={i}
+                                onClick={() => handleDotClick(i)}
+                                className={`transition-all duration-300 rounded-full ${i === safeIndex
+                                    ? "w-8 h-2.5 bg-gradient-to-r from-[#ff7aa2] to-[#fb4a6f]"
+                                    : "w-2.5 h-2.5 bg-gray-300 hover:bg-gray-400"
+                                    }`}
+                                aria-label={`Go to testimonial ${i + 1}`}
+                            />
+                        ))}
+                    </div>
+
+                    <button
+                        onClick={() => handleNavigate(1)}
+                        className="w-12 h-12 rounded-full bg-white border border-gray-200 shadow-lg flex items-center justify-center hover:bg-rose-50 hover:border-[#fb4a6f]/30 transition-all duration-300 group"
+                        aria-label="Next testimonial"
+                    >
+                        <svg className="w-5 h-5 text-gray-500 group-hover:text-[#fb4a6f] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
                 </div>
-
-                <button
-                    onClick={() => handleNavigate(1)}
-                    className="w-12 h-12 rounded-full bg-white border border-gray-200 shadow-lg flex items-center justify-center hover:bg-rose-50 hover:border-[#fb4a6f]/30 transition-all duration-300 group"
-                    aria-label="Next testimonial"
-                >
-                    <svg className="w-5 h-5 text-gray-500 group-hover:text-[#fb4a6f] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                </button>
-            </div>
+            )}
         </section>
     );
 };

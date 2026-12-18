@@ -171,6 +171,24 @@ async function getCategoryBrandsMap() {
   }
 }
 
+async function getHomepageReviews() {
+  try {
+    const res = await fetch(`${API_BASE}/homepage-reviews/active`, {
+      next: { revalidate },
+    });
+    if (!res.ok) return { tableExists: false, data: null };
+    const json = await res.json();
+    if (!json?.success) return { tableExists: false, data: null };
+    return {
+      tableExists: json.tableExists !== false,
+      data: Array.isArray(json.data) ? json.data : [],
+    };
+  } catch (err) {
+    console.error("[Home] Error fetching homepage reviews:", err);
+    return { tableExists: false, data: null };
+  }
+}
+
 // Fallback slides (replace these with your own brand assets)
 const FALLBACK_SLIDES = [
   { src: "/images/fallback-banner-1.jpg" },
@@ -203,6 +221,7 @@ export default async function Home() {
     tabbedResult,
     brandsResult,
     categoryBrandsMapResult,
+    homepageReviewsResult,
   ] = await Promise.allSettled([
     getActiveTagSections(),
     getCategories(),
@@ -213,6 +232,7 @@ export default async function Home() {
     getInitialTabbedProducts(12),
     getBrands(),
     getCategoryBrandsMap(),
+    getHomepageReviews(),
   ]);
 
   // Safely unwrap each result with a fallback
@@ -225,6 +245,9 @@ export default async function Home() {
   const tabbedInitial = tabbedResult.status === "fulfilled" ? tabbedResult.value : { data: [], pagination: null };
   const brands = brandsResult.status === "fulfilled" ? brandsResult.value : [];
   const categoryBrandsMap = categoryBrandsMapResult.status === "fulfilled" ? categoryBrandsMapResult.value : {};
+  const homepageReviews = homepageReviewsResult.status === "fulfilled"
+    ? homepageReviewsResult.value
+    : { tableExists: false, data: null };
 
   // Log any fetch failures for observability
   [
@@ -237,6 +260,7 @@ export default async function Home() {
     ["tabbedProducts", tabbedResult],
     ["brands", brandsResult],
     ["categoryBrandsMap", categoryBrandsMapResult],
+    ["homepageReviews", homepageReviewsResult],
   ].forEach(([label, result]) => {
     if (result.status === "rejected") {
       console.error(`[Home] Failed to fetch "${label}":`, result.reason);
@@ -324,7 +348,10 @@ export default async function Home() {
         subHeading="Watch and be inspired"
       />
 
-      <TestimonialSlider />
+      <TestimonialSlider
+        initialReviews={homepageReviews.data}
+        tableExists={homepageReviews.tableExists}
+      />
 
       <TabbedProductSection
         heading="Shop by Category"
